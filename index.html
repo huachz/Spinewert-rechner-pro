@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spine-Rechner Pro · Pfeilbau, FOC &amp; Herstellervergleich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F6F2;
+    --card: #FFFFFF;
+    --ink: #1E3B2E;
+    --ink-soft: #4E6357;
+    --line: #D8DFD8;
+    --gold: #C99A2C;
+    --gold-soft: #F5E9CB;
+    --gold-ink: #7A5A10;
+    --red: #B3402E;
+    --red-soft: #F6E2DE;
+    --ok: #2E6B45;
+    --ok-soft: #DFEDE2;
+    --radius: 10px;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Inter", system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 40px 20px 72px; }
+  header { margin-bottom: 30px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-soft);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before { content: ""; width: 34px; height: 2px; background: var(--gold); }
+  h1 {
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 700;
+    font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 10px 0 8px;
+  }
+  header p { color: var(--ink-soft); max-width: 660px; margin: 0; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    margin: 22px 0 20px;
+  }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--card); overflow: hidden; }
+  .seg button {
+    border: 0; background: transparent; color: var(--ink-soft);
+    font: inherit; font-size: 13.5px; padding: 8px 16px; cursor: pointer;
+  }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .seg-label { font-size: 12.5px; color: var(--ink-soft); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .grid { display: grid; grid-template-columns: minmax(300px, 430px) 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .panel h2 { font-family: "Bricolage Grotesque", sans-serif; font-size: 17px; font-weight: 500; margin: 0 0 16px; }
+  .panel h2 small { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); letter-spacing: 0.08em; text-transform: uppercase; margin-left: 8px; }
+  label { display: block; font-size: 13px; color: var(--ink-soft); margin: 0 0 6px; }
+  select {
+    width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--ink); font: inherit; font-size: 15px;
+    padding: 0 10px; margin-bottom: 14px;
+  }
+  select:focus, input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+  .slider-row { margin-bottom: 14px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-head output { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+  input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--ink); height: 22px; }
+  .hint {
+    display: none; background: var(--red-soft); color: var(--red);
+    border: 1px solid #E4BCB4; border-radius: 8px; font-size: 13px;
+    padding: 10px 12px; margin: 4px 0 12px;
+  }
+  .expert { display: none; border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 16px; }
+  body.expert-on .expert { display: block; }
+  .footnote { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+
+  .results { display: grid; gap: 20px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .stat { background: var(--paper); border-radius: 8px; padding: 13px 15px; }
+  .stat .l { font-size: 12.5px; color: var(--ink-soft); }
+  .stat .v { font-family: var(--mono); font-size: 24px; font-weight: 500; margin-top: 2px; }
+  .stat .s { font-size: 12px; color: var(--ink-soft); }
+  .stat.hero { background: var(--gold-soft); }
+  .stat.hero .v { color: var(--gold-ink); font-size: 28px; }
+
+  .gauge-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); font-family: var(--mono); }
+  .gauge {
+    position: relative; height: 18px; margin: 8px 0;
+    background: linear-gradient(to bottom, #E9EDE7, #DCE2DA);
+    border: 1px solid var(--line); border-radius: 9px;
+  }
+  .band { position: absolute; top: 0; bottom: 0; background: var(--ok-soft); border-left: 1px solid var(--ok); border-right: 1px solid var(--ok); }
+  .nockmark { position: absolute; top: -6px; width: 4px; height: 30px; background: var(--gold); border-radius: 2px; transition: left 0.15s ease; }
+  @media (prefers-reduced-motion: reduce) { .nockmark { transition: none; } }
+  .gauge-note { font-size: 13px; color: var(--ink-soft); }
+
+  .pill { font-size: 12px; font-family: var(--mono); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.warn { background: var(--gold-soft); color: var(--gold-ink); }
+  .pill.bad { background: var(--red-soft); color: var(--red); }
+
+  .checks { display: grid; gap: 10px; }
+  .check { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+  .check .pill { flex-shrink: 0; min-width: 74px; text-align: center; }
+
+  .brands h2, .fletch-reco h2 {
+    font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; font-weight: 500; margin: 44px 0 6px;
+  }
+  .brands > p, .fletch-reco > p { color: var(--ink-soft); font-size: 14px; margin: 0 0 18px; max-width: 680px; }
+  .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .brand { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .brand .name { font-weight: 500; font-size: 15.5px; }
+  .brand .series { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 12px; }
+  .brand .pick { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .brand .pick .num { font-family: var(--mono); font-size: 26px; font-weight: 500; }
+  .brand .alt { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; }
+
+  .reco-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 0 var(--radius) var(--radius) 0; padding: 18px 20px; font-size: 14.5px; }
+
+  .notes {
+    margin-top: 44px; border-top: 1px solid var(--line); padding-top: 24px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px;
+    font-size: 14px; color: var(--ink-soft);
+  }
+  .notes h3 { font-size: 14px; color: var(--ink); margin: 0 0 6px; font-weight: 500; }
+  .notes p { margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Bogensport · Pfeilbau · Tuning</div>
+    <h1>Spine-Rechner Pro</h1>
+    <p>Dynamischer Spine, kompletter Pfeilbau mit Befiederung, FOC-Balance, GPP-Sicherheitscheck, Geschwindigkeits- und Energieschätzung – plus Herstellervergleich. Für Scheibe, 3D/Feld und Jagd.</p>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Modus und Disziplin">
+    <span class="seg-label">Modus</span>
+    <div class="seg" id="modeSeg">
+      <button class="on" data-mode="simple">Einfach</button>
+      <button data-mode="expert">Experte</button>
+    </div>
+    <span class="seg-label">Disziplin</span>
+    <div class="seg" id="discSeg">
+      <button class="on" data-disc="target">Scheibe</button>
+      <button data-disc="field">3D / Feld</button>
+      <button data-disc="hunt">Jagd</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-label="Eingaben">
+      <h2>Bogen &amp; Ablass</h2>
+
+      <div class="row2">
+        <div>
+          <label for="bow">Bogenart</label>
+          <select id="bow">
+            <option value="olympic">Olympischer Recurve</option>
+            <option value="trad" selected>Traditioneller Recurve</option>
+            <option value="barebow">Barebow</option>
+            <option value="longbow">Langbogen</option>
+            <option value="compound">Compound</option>
+          </select>
+        </div>
+        <div>
+          <label for="release">Ablassart</label>
+          <select id="release">
+            <option value="med" selected>Finger – mediterran</option>
+            <option value="under">Finger – 3-under / Stringwalking</option>
+            <option value="mech">Release (mechanisch)</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="string">Sehnenmaterial</label>
+      <select id="string">
+        <option value="ff" selected>FastFlight / modernes Material</option>
+        <option value="dacron">Dacron (B50 / B55)</option>
+      </select>
+
+      <div class="slider-row">
+        <div class="slider-head"><label for="dw">Zuggewicht (bei 28")</label><output id="dw-out">40 lbs</output></div>
+        <input type="range" id="dw" min="15" max="80" step="1" value="40">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><label for="dl">Auszugslänge</label><output id="dl-out">28"</output></div>
+        <input type="range" id="dl" min="24" max="32" step="0.5" value="28">
+      </div>
+
+      <h2 style="margin-top:22px;">Pfeil</h2>
+
+      <label for="lenMode">Messmethode der Pfeillänge</label>
+      <select id="lenMode">
+        <option value="c2c" selected>Carbon-to-Carbon (nur Schaft, ohne Nocke/Spitze)</option>
+        <option value="amo">AMO / Nockboden bis Schaftende</option>
+      </select>
+
+      <div class="slider-row">
+        <div class="slider-head"><label for="al">Pfeillänge</label><output id="al-out">29"</output></div>
+        <input type="range" id="al" min="24" max="34" step="0.25" value="29">
+        <div class="hint" id="warnLen"></div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-head"><label for="pw">Spitzengewicht</label><output id="pw-out">125 gn</output></div>
+        <input type="range" id="pw" min="60" max="300" step="5" value="125">
+      </div>
+
+      <h2 style="margin-top:22px;">Befiederung</h2>
+      <div class="row2">
+        <div>
+          <label for="ftype">Typ</label>
+          <select id="ftype">
+            <option value="feather" selected>Naturfedern</option>
+            <option value="vane">Kunststoff-Vanes</option>
+            <option value="spin">Spin-Wings / Mylar</option>
+          </select>
+        </div>
+        <div>
+          <label for="fcount">Anzahl</label>
+          <select id="fcount">
+            <option value="3" selected>3 Federn</option>
+            <option value="4">4 Federn</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="fmount">Anbringung</label>
+          <select id="fmount">
+            <option value="straight">Gerade</option>
+            <option value="offset" selected>Offset (1–3°)</option>
+            <option value="helical">Helical</option>
+          </select>
+        </div>
+        <div>
+          <label for="flen">&nbsp;</label>
+          <div class="slider-head" style="margin-top:-4px;"><label for="flen" style="margin:0;">Federlänge</label><output id="flen-out">4"</output></div>
+          <input type="range" id="flen" min="1.5" max="5.5" step="0.25" value="4">
+        </div>
+      </div>
+
+      <div class="expert">
+        <h2>Expertenmodus – Komponenten <small>gn = grain</small></h2>
+        <div class="slider-row">
+          <div class="slider-head"><label for="gpi">Schaftgewicht (GPI)</label><output id="gpi-out">auto</output></div>
+          <input type="range" id="gpi" min="0" max="14" step="0.1" value="0">
+          <div class="footnote">0 = automatisch aus Spine geschätzt. Sonst: Wert vom Schaft-Datenblatt.</div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><label for="insert">Insert / Gewinde</label><output id="insert-out">20 gn</output></div>
+          <input type="range" id="insert" min="0" max="120" step="1" value="20">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><label for="nockw">Nocke (inkl. Pin)</label><output id="nockw-out">9 gn</output></div>
+          <input type="range" id="nockw" min="4" max="25" step="0.5" value="9">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><label for="wrapw">Wrap / Cresting</label><output id="wrapw-out">0 gn</output></div>
+          <input type="range" id="wrapw" min="0" max="35" step="1" value="0">
+        </div>
+        <div class="slider-row" style="margin-bottom:0;">
+          <div class="slider-head"><label for="fweight">Gewicht pro Feder (0 = auto)</label><output id="fweight-out">auto</output></div>
+          <input type="range" id="fweight" min="0" max="15" step="0.1" value="0">
+        </div>
+      </div>
+    </section>
+
+    <section class="results" aria-label="Ergebnisse">
+      <div class="panel">
+        <h2>Spine-Empfehlung</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="l">Effektives Zuggewicht</div><div class="v" id="eff">–</div></div>
+          <div class="stat hero"><div class="l">Empfohlener Spine</div><div class="v" id="spine">–</div></div>
+          <div class="stat"><div class="l">Toleranz (±8 %)</div><div class="v" id="range" style="font-size:19px;">–</div></div>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="gauge-labels"><span>250 · steif</span><span>weich · 1300</span></div>
+          <div class="gauge" role="img" aria-label="Spine-Skala mit Zielbereich">
+            <div class="band" id="spineBand"></div>
+            <div class="nockmark" id="spineMark"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Pfeilgewicht &amp; Balance</h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="l">Gesamtgewicht</div><div class="v" id="total">–</div><div class="s" id="totalG">–</div></div>
+          <div class="stat"><div class="l">GPP</div><div class="v" id="gpp">–</div><div class="s">grain pro lbs</div></div>
+          <div class="stat"><div class="l">FOC</div><div class="v" id="foc">–</div><div class="s" id="focTarget">–</div></div>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="gauge-labels"><span>0 % FOC</span><span>25 %</span></div>
+          <div class="gauge" role="img" aria-label="FOC-Skala mit Zielbereich der Disziplin">
+            <div class="band" id="focBand"></div>
+            <div class="nockmark" id="focMark"></div>
+          </div>
+          <div class="gauge-note" id="focNote"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Flug &amp; Energie <small>Schätzung</small></h2>
+        <div class="stat-grid">
+          <div class="stat"><div class="l">Geschwindigkeit</div><div class="v" id="fps">–</div><div class="s">fps</div></div>
+          <div class="stat"><div class="l">Kinetische Energie</div><div class="v" id="ke">–</div><div class="s">ft·lb</div></div>
+          <div class="stat"><div class="l">Impuls</div><div class="v" id="mom">–</div><div class="s">slug·fps</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Sicherheits- &amp; Setup-Checks</h2>
+        <div class="checks" id="checks"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="fletch-reco">
+    <h2>Befiederungs-Empfehlung</h2>
+    <p>Abgestimmt auf Disziplin, Spitzengewicht und FOC – daran denken die wenigsten Rechner.</p>
+    <div class="reco-card" id="fletchReco"></div>
+  </section>
+
+  <section class="brands" aria-label="Herstellervergleich">
+    <h2>Herstellervergleich</h2>
+    <p>Nächstliegende lieferbare Schaftgröße je Hersteller mit Abweichung vom Idealwert. Bis ±8 % gilt als gut tunebar; im Zweifel die steifere Größe (kleinere Zahl) wählen.</p>
+    <div class="brand-grid" id="brands"></div>
+  </section>
+
+  <section class="notes">
+    <div>
+      <h3>Was hier anders ist</h3>
+      <p>Die Befiederung fließt aktiv in den dynamischen Spine ein: Heckgewicht und Luftwiderstand großer Federn lassen den Pfeil steifer reagieren. Auch Ablassart, Messmethode der Pfeillänge und Wrap-Gewicht werden berücksichtigt – Faktoren, die klassische Tabellen ignorieren.</p>
+    </div>
+    <div>
+      <h3>FOC richtig lesen</h3>
+      <p>FOC (Front of Center) beschreibt, wie weit der Schwerpunkt vor der Pfeilmitte liegt. Scheibe: 7–9 %, 3D/Feld: 9–12 %, Jagd: 12–19 %. Mehr FOC = stabilerer, durchschlagskräftigerer Flug, aber stärkerer Pfeilabfall auf Distanz.</p>
+    </div>
+    <div>
+      <h3>Grenzen &amp; Feintuning</h3>
+      <p>Centershot, Button-Härte, Nockpunkt und Standhöhe verschieben den dynamischen Spine zusätzlich. Alle Flugwerte sind Schätzungen aus typischen Wirkungsgraden. Der letzte Schritt bleibt der Blankschaft- oder Papiertest auf dem Platz.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const bows = {
+  olympic:  { base: 27500, dlAdj: 2.5, eFac: 0.65 },
+  trad:     { base: 28500, dlAdj: 2.5, eFac: 0.56 },
+  barebow:  { base: 28000, dlAdj: 2.5, eFac: 0.60 },
+  longbow:  { base: 30500, dlAdj: 2.0, eFac: 0.50 },
+  compound: { base: 21000, dlAdj: 0,   eFac: 1.15 }
+};
+
+const brands = [
+  { name: "Easton",   series: "Carbon One · Inspire · Axis",   spines: [1250,1150,1000,900,810,730,660,600,550,500,460,430,400,380,350,330,300,260] },
+  { name: "Gold Tip", series: "Traditional · Hunter · Pierce", spines: [1400,1200,1000,900,800,700,600,500,400,340,300] },
+  { name: "Victory",  series: "VAP · VForce",                  spines: [1200,1000,900,800,700,600,500,450,400,350,300,250] },
+  { name: "Skylon",   series: "Performa · Radius · Instec",    spines: [1300,1150,1000,900,800,700,650,600,550,500,450,400,350,300] },
+  { name: "Bearpaw",  series: "Penthalon Slim Line",           spines: [1100,1000,900,800,700,600,500,400] },
+  { name: "Cross-X",  series: "Ambition · Iridium",            spines: [1000,900,800,700,600,500,400,350] }
+];
+
+const focTargets = { target: [7, 9], field: [9, 12], hunt: [12, 19] };
+const gppTargets = { target: [6, 9], field: [8, 10], hunt: [9, 14] };
+const discNames  = { target: "Scheibe", field: "3D / Feld", hunt: "Jagd" };
+
+let mode = "simple";
+let disc = "target";
+
+$("modeSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.dataset.mode;
+  document.querySelectorAll("#modeSeg button").forEach(x => x.classList.toggle("on", x === b));
+  document.body.classList.toggle("expert-on", mode === "expert");
+  calc();
+});
+$("discSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  disc = b.dataset.disc;
+  document.querySelectorAll("#discSeg button").forEach(x => x.classList.toggle("on", x === b));
+  calc();
+});
+
+function gaugePos(v, lo, hi, log) {
+  let p;
+  if (log) p = (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
+  else p = (v - lo) / (hi - lo);
+  return Math.min(100, Math.max(0, p * 100));
+}
+
+function fletchUnitWeight(type, len) {
+  if (type === "feather") return 0.75 * len;
+  if (type === "vane")    return 2.8 * len;
+  return 0.35 * len;
+}
+
+function pill(state, txt) {
+  return '<span class="pill ' + state + '">' + txt + '</span>';
+}
+
+function calc() {
+  const bow = $("bow").value, cfg = bows[bow];
+  const rel = $("release").value;
+  const dacron = $("string").value === "dacron";
+  const dw = +$("dw").value, dl = +$("dl").value;
+  const pw = +$("pw").value;
+  const lenMode = $("lenMode").value;
+  const alIn = +$("al").value;
+  const shaftLen = lenMode === "amo" ? alIn - 0.5 : alIn;
+
+  const ftype = $("ftype").value, fcount = +$("fcount").value, flen = +$("flen").value;
+  const fmount = $("fmount").value;
+  const fwOverride = +$("fweight").value;
+  const perFletch = (mode === "expert" && fwOverride > 0) ? fwOverride : fletchUnitWeight(ftype, flen);
+  const fletchTotal = fcount * (perFletch + 0.5);
+
+  $("dw-out").textContent = dw + " lbs";
+  $("dl-out").textContent = dl + '"';
+  $("al-out").textContent = alIn + '"';
+  $("pw-out").textContent = pw + " gn";
+  $("flen-out").textContent = flen + '"';
+
+  let eff = dw + (dl - 28) * cfg.dlAdj;
+  eff += (shaftLen - 28) * 5;
+  eff += (pw - 125) / 25 * 3;
+  if (dacron && bow !== "compound") eff -= 4;
+  const rearW = fletchTotal + (mode === "expert" ? +$("wrapw").value : 0);
+  eff -= (rearW - 12) / 25 * 1.5;
+  const dragAdj = { feather: 0.35, vane: 0.2, spin: 0.05 }[ftype] * flen;
+  eff -= dragAdj;
+  if (rel === "under" && bow !== "compound") eff += 2;
+  if (rel === "mech" && bow !== "compound") eff += 4;
+  let base = cfg.base;
+  if (bow === "compound" && rel !== "mech") base = 22500;
+  eff = Math.max(10, eff);
+
+  const target = Math.round(base / eff / 5) * 5;
+  const lo = Math.round(target * 0.92 / 5) * 5;
+  const hi = Math.round(target * 1.08 / 5) * 5;
+
+  $("eff").textContent = Math.round(eff) + " lbs";
+  $("spine").textContent = target;
+  $("range").textContent = lo + "–" + hi;
+
+  const p1 = gaugePos(lo, 250, 1300, true), p2 = gaugePos(hi, 250, 1300, true);
+  $("spineBand").style.left = Math.min(p1, p2) + "%";
+  $("spineBand").style.width = Math.abs(p2 - p1) + "%";
+  $("spineMark").style.left = "calc(" + gaugePos(target, 250, 1300, true).toFixed(2) + "% - 2px)";
+
+  let gpi = mode === "expert" ? +$("gpi").value : 0;
+  const autoGpi = Math.min(11, Math.max(4.5, 10.5 - target / 160));
+  if (gpi <= 0) gpi = autoGpi;
+  $("gpi-out").textContent = (+$("gpi").value <= 0 ? "auto " : "") + gpi.toFixed(1) + " gn/\"";
+  const insert = mode === "expert" ? +$("insert").value : 20;
+  const nockw  = mode === "expert" ? +$("nockw").value : 9;
+  const wrapw  = mode === "expert" ? +$("wrapw").value : 0;
+  $("insert-out").textContent = insert + " gn";
+  $("nockw-out").textContent = nockw + " gn";
+  $("wrapw-out").textContent = wrapw + " gn";
+  $("fweight-out").textContent = (fwOverride > 0 ? fwOverride.toFixed(1) : "auto " + perFletch.toFixed(1)) + " gn";
+
+  const shaftW = gpi * shaftLen;
+  const totalW = shaftW + pw + insert + nockw + wrapw + fletchTotal;
+  const grams = totalW * 0.0648;
+  $("total").textContent = Math.round(totalW) + " gn";
+  $("totalG").textContent = grams.toFixed(1) + " g";
+
+  const gpp = totalW / dw;
+  $("gpp").textContent = gpp.toFixed(1);
+
+  const L = shaftLen;
+  const mx =
+    shaftW * (L / 2) +
+    pw * (L + 0.5) +
+    insert * (L - 0.5) +
+    nockw * 0 +
+    wrapw * 3 +
+    fletchTotal * (1 + flen / 2);
+  const bp = mx / totalW;
+  const foc = ((bp - L / 2) / L) * 100;
+  const [fLo, fHi] = focTargets[disc];
+  $("foc").textContent = foc.toFixed(1) + " %";
+  $("focTarget").textContent = "Ziel " + discNames[disc] + ": " + fLo + "–" + fHi + " %";
+  $("focBand").style.left = gaugePos(fLo, 0, 25, false) + "%";
+  $("focBand").style.width = (gaugePos(fHi, 0, 25, false) - gaugePos(fLo, 0, 25, false)) + "%";
+  $("focMark").style.left = "calc(" + gaugePos(foc, 0, 25, false).toFixed(2) + "% - 2px)";
+  $("focNote").textContent =
+    foc < fLo ? "FOC unter Zielbereich – mehr Spitzen-/Insertgewicht oder leichteres Heck." :
+    foc > fHi ? "FOC über Zielbereich – Pfeil fällt auf Distanz stärker, für Jagd oft gewollt." :
+    "FOC liegt im Zielbereich deiner Disziplin.";
+
+  const eFtLb = cfg.eFac * dw * (1 + (dl - 28) * 0.03);
+  const fps = Math.sqrt(eFtLb * 450800 / totalW);
+  const ke = totalW * fps * fps / 450800;
+  const mom = totalW * fps / 225218;
+  $("fps").textContent = Math.round(fps);
+  $("ke").textContent = Math.round(ke);
+  $("mom").textContent = mom.toFixed(2);
+
+  const checks = [];
+  const drawTip = dl + (bow === "compound" ? 0 : 0.75);
+  const shaftVsDraw = shaftLen - dl;
+  if (shaftVsDraw < 0.5 && bow !== "compound")
+    checks.push(pill("bad", "Gefahr") + " Pfeil nur " + shaftVsDraw.toFixed(2) + '" länger als der Auszug – Überzieh-Gefahr! Mindestens 0,5–1" Reserve lassen.');
+  else
+    checks.push(pill("ok", "OK") + " Pfeillängenreserve: " + shaftVsDraw.toFixed(2) + '" über Auszug.');
+
+  const [gLo, gHi] = gppTargets[disc];
+  if (gpp < 5)
+    checks.push(pill("bad", "Gefahr") + " Nur " + gpp.toFixed(1) + " GPP – Trockenschuss-ähnliche Belastung, Bogenschaden möglich. Nie unter 5–6 GPP schießen!");
+  else if (gpp < gLo)
+    checks.push(pill("warn", "Knapp") + " " + gpp.toFixed(1) + " GPP – unter dem Zielbereich " + gLo + "–" + gHi + " für " + discNames[disc] + ". Traditionelle Bögen: min. 8 GPP empfohlen.");
+  else if (gpp > gHi + 3)
+    checks.push(pill("warn", "Schwer") + " " + gpp.toFixed(1) + " GPP – sehr schwerer Pfeil, leise und schonend, aber langsame Flugbahn.");
+  else
+    checks.push(pill("ok", "OK") + " " + gpp.toFixed(1) + " GPP im Zielbereich " + gLo + "–" + gHi + " (" + discNames[disc] + ").");
+
+  if (lenMode === "amo")
+    checks.push(pill("warn", "Hinweis") + ' AMO-Messung erkannt: intern werden 0,5" abgezogen, um auf die Schaftlänge (Carbon-to-Carbon) zu kommen – häufigste Fehlerquelle beim Bestellen.');
+
+  if (disc === "hunt") {
+    const keLabel = ke < 25 ? ["warn", "Nur Kleinwild"] : ke < 42 ? ["ok", "Rehwildtauglich"] : ke < 65 ? ["ok", "Schwarz-/Rotwild"] : ["ok", "Großwild"];
+    checks.push(pill(keLabel[0], "KE") + " " + Math.round(ke) + " ft·lb – " + keLabel[1] + " (Richtwerte; lokale Jagdgesetze beachten, Bogenjagd ist in DE/AT nicht erlaubt).");
+  }
+
+  if (bow === "compound" && rel !== "mech")
+    checks.push(pill("warn", "Hinweis") + " Compound mit Fingerablass: seltene Kombination, Basis wurde weicher gerechnet.");
+  if (bow !== "compound" && rel === "mech")
+    checks.push(pill("warn", "Hinweis") + " Release am Recurve/Langbogen: sauberer Abgang, Pfeil reagiert steifer – wurde eingerechnet.");
+  if (ftype === "spin" && disc !== "target")
+    checks.push(pill("warn", "Hinweis") + " Spin-Wings sind empfindlich – für 3D/Jagd besser Federn oder robuste Vanes.");
+  if (ftype === "vane" && (bow === "trad" || bow === "longbow"))
+    checks.push(pill("warn", "Hinweis") + " Vanes über das Bogenfenster (ohne Pfeilauflage) schlagen an – für Shelf-Schützen Naturfedern verwenden.");
+
+  $("checks").innerHTML = checks.map(c => '<div class="check">' + c + "</div>").join("");
+
+  let reco = "";
+  if (disc === "target") {
+    reco = bow === "olympic" || bow === "barebow"
+      ? "Für die Scheibe: <b>Spin-Wings (1,75\") oder kleine Vanes (1,75–2\")</b>, gerade oder minimal offset. Wenig Drag = flache Flugbahn und enge Gruppen auf 18–70 m."
+      : "Für die Scheibe mit traditionellem Gerät: <b>3–4\" Naturfedern mit leichtem Offset</b> – genug Stabilisierung über die Hand/Shelf, ohne zu bremsen.";
+  } else if (disc === "field") {
+    reco = "Für 3D/Feld: <b>3\" Federn oder 2–2,3\" robuste Vanes mit Offset</b>. Kompromiss aus schneller Stabilisierung (unbekannte Entfernungen!) und flacher Flugbahn.";
+  } else {
+    reco = "Für die Jagd: <b>4–5\" Naturfedern helical (oder 3 × Blazer-artige 2\" Vanes bei Compound)</b>. Breitspitzen brauchen maximale Heckstabilisierung.";
+  }
+  if (pw >= 175 && flen < 3)
+    reco += " <br><b>Achtung:</b> " + pw + " gn Spitze mit nur " + flen + '" Befiederung ist untersteuert – mindestens 3–4" Federfläche oder 4-fach befiedern.';
+  if (foc > 15 && flen < 3.5 && ftype !== "vane")
+    reco += " <br>Bei " + foc.toFixed(1) + " % FOC empfiehlt sich mehr Federfläche oder Helical, damit das Heck der schweren Front folgen kann.";
+  if (fcount === 4)
+    reco += " <br>4-fach-Befiederung: ~25 % mehr Stabilisierung bei kaum mehr Gewicht – gute Wahl bei schweren Spitzen.";
+  if (fmount === "helical" && (bow === "olympic") )
+    reco += " <br>Helical am Olympic-Recurve kann am Klicker/Button streifen – Freigängigkeit prüfen.";
+  $("fletchReco").innerHTML = reco;
+
+  const grid = $("brands");
+  grid.innerHTML = "";
+  brands.forEach(b => {
+    const sorted = b.spines.slice().sort((x, y) =>
+      Math.abs(Math.log(x / target)) - Math.abs(Math.log(y / target)));
+    const best = sorted[0], alt = sorted[1];
+    const dev = Math.round((best / target - 1) * 100);
+    const inBand = best >= lo && best <= hi;
+    const devTxt = dev === 0 ? "exakt" : (dev > 0 ? "+" + dev + " % weicher" : dev + " % steifer");
+    grid.innerHTML +=
+      '<div class="brand">' +
+        '<div class="name">' + b.name + '</div>' +
+        '<div class="series">' + b.series + '</div>' +
+        '<div class="pick"><span class="num">' + best + '</span>' +
+        '<span class="pill ' + (inBand ? "ok" : "warn") + '">' + devTxt + '</span></div>' +
+        '<div class="alt">Alternative: Spine ' + alt + '</div>' +
+      '</div>';
+  });
+
+  const w = $("warnLen");
+  if (shaftVsDraw < 0.5 && bow !== "compound") {
+    w.style.display = "block";
+    w.textContent = "Der Schaft sollte mindestens 0,5–1\" länger sein als deine Auszugslänge – Verletzungsgefahr durch Überziehen.";
+  } else w.style.display = "none";
+}
+
+["bow","release","string","dw","dl","lenMode","al","pw","ftype","fcount","fmount","flen","gpi","insert","nockw","wrapw","fweight"]
+  .forEach(id => $(id).addEventListener("input", calc));
+calc();
+</script>
+</body>
+</html>
